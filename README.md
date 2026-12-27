@@ -20,7 +20,7 @@ The framework-agnostic core of the Google TV stack — discovery, pairing, a sta
 - 📡 **Stateful Session** — `createSession()` returns an `EventEmitter` that reduces the underlying protocol stream to a single observable `SessionState`; subscribe with `.on("change", state => …)`
 - ⚡ **One-shot Helpers** — `sendKey`, `launchApp`, `connect`, `withRemote` for scripts that don't need a long-lived connection
 - 📱 **App Catalog** — curated `APPS` list with `findApp`, `listApps`, and `appLink` (builds the reliable `market://launch?id=<package>` URI)
-- 🗄️ **Shared Config Store** — reads and writes `~/.config/gtv/config.json`; all consumers (`gtv-cli`, `mcp-gtv`, `gtv-app`) share one device registry
+- 🗄️ **Shared Config Store** — reads and writes `~/.config/gtv/config.json`; all consumers (`gtv-cli`, `mcp-gtv`) share one device registry
 - 🔑 **Full Keycode Surface** — `KEYS`, `KEY_LABELS`, and re-exported `RemoteKeyCode` / `RemoteDirection` so consumers need only depend on `@kud/gtv`
 
 ## 🚀 Quick Start
