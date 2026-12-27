@@ -17,6 +17,7 @@ vi.mock("node:fs", () => ({
       virtualFile.content = content
     }),
     mkdirSync: vi.fn(),
+    chmodSync: vi.fn(),
     unlinkSync: vi.fn(() => {
       virtualFile.exists = false
       virtualFile.content = ""

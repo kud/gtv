@@ -31,6 +31,26 @@ type Store = {
 // Kept as an alias so single-device call sites read naturally.
 type Config = Device
 
+// The store holds the pairing key, so only its owner may open it.
+const DIR_MODE = 0o700
+const FILE_MODE = 0o600
+
+// Best effort: a no-op on Windows, for a path that does not exist yet, and for
+// one owned by someone else.
+const tighten = (target: string, mode: number): void => {
+  try {
+    fs.chmodSync(target, mode)
+  } catch {
+    // Reading and writing the store matter more than its mode.
+  }
+}
+
+// A mode given at creation does not apply to a file that is already there.
+const tightenStore = (): void => {
+  tighten(path.dirname(CONFIG_PATH), DIR_MODE)
+  tighten(CONFIG_PATH, FILE_MODE)
+}
+
 const emptyStore = (): Store => ({ version: 2, currentHost: null, devices: [] })
 
 const isLegacyConfig = (raw: unknown): raw is Device =>
@@ -42,6 +62,7 @@ const isLegacyConfig = (raw: unknown): raw is Device =>
 const readStore = (): Store => {
   if (!fs.existsSync(CONFIG_PATH)) return emptyStore()
 
+  tightenStore()
   const raw = JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8")) as unknown
 
   if (isLegacyConfig(raw)) {
@@ -59,8 +80,11 @@ const readStore = (): Store => {
 }
 
 const writeStore = (store: Store): void => {
-  fs.mkdirSync(path.dirname(CONFIG_PATH), { recursive: true })
-  fs.writeFileSync(CONFIG_PATH, JSON.stringify(store, null, 2) + "\n")
+  fs.mkdirSync(path.dirname(CONFIG_PATH), { recursive: true, mode: DIR_MODE })
+  tightenStore()
+  fs.writeFileSync(CONFIG_PATH, JSON.stringify(store, null, 2) + "\n", {
+    mode: FILE_MODE,
+  })
 }
 
 const listDevices = (): Device[] => readStore().devices
